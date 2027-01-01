@@ -1,0 +1,5 @@
+# Security contact for this website (RFC 9116).
+# EDIT THE LINE BELOW: put an email address you read, for example security@your-domain.pk
+Contact: mailto:security@example.com
+Expires: 2027-11-30T00:00:00.000Z
+Preferred-Languages: en, ur

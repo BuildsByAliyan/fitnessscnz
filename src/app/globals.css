@@ -1,0 +1,281 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   GYMORA THEME TOKENS
+   Every colour token is a set of space-separated RGB channels so Tailwind
+   opacity modifiers work (bg-surface/60, border-border/40).
+   Dark is the default theme. The theme toggle swaps the `dark` / `light`
+   class on <html>. Raw brand colours live in tailwind.config.js.
+   ========================================================================== */
+:root,
+.dark {
+  color-scheme: dark;
+
+  --bg: 12 16 16; /* #0C1010 near black */
+  --surface: 20 20 20; /* #141414 soft black */
+  --tile: 34 34 34; /* #222222 dark gray */
+  --border: 71 71 67; /* #474743 border gray */
+  --text: 255 255 255; /* #FFFFFF */
+  --muted: 141 141 135; /* #8D8D87 muted gray */
+  --accent: 255 31 61; /* #FF1F3D neon red */
+  --accent-ink: 12 16 16; /* text on lime is always near black */
+  --danger: 255 77 77; /* #FF4D4D */
+  --success: 34 197 94; /* #22C55E ok, paid, active */
+  --warning: 255 176 32; /* #FFB020 */
+
+  --radius-card: 1.5rem; /* 24px cards and tiles */
+  --radius-container: 2rem; /* 32px big containers */
+  --radius-input: 0.875rem; /* 14px inputs */
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Light dashboard theme: white background, soft black tiles, lime accent.
+   Muted text is darkened here to keep WCAG AA contrast on white. */
+.light {
+  color-scheme: light;
+
+  --bg: 255 255 255;
+  --surface: 247 247 245;
+  --tile: 20 20 20;
+  --border: 71 71 67;
+  --text: 12 16 16;
+  --muted: 95 95 90;
+  --accent: 255 31 61;
+  --accent-ink: 12 16 16;
+  --danger: 214 40 40;
+  --success: 21 128 61;
+  --warning: 176 112 0;
+}
+
+/* Dark containers placed inside the light theme (bento tiles, sidebar,
+   hero panels) re-apply the dark tokens for everything inside them. */
+.light .bento,
+.light .surface-dark {
+  --text: 255 255 255;
+  --muted: 141 141 135;
+  --border: 71 71 67;
+  --danger: 255 77 77;
+  --success: 34 197 94;
+  --warning: 255 176 32;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keeps anchored sections clear of the fixed public navbar */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-bg font-sans text-base text-text antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold tracking-display;
+  }
+
+  ::selection {
+    background: rgb(var(--accent));
+    color: rgb(var(--accent-ink));
+  }
+
+  /* Lime focus ring on dark, near-black ring on light (lime is invisible on white). */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: inherit;
+  }
+
+  .light :focus-visible {
+    outline-color: rgb(var(--text));
+  }
+
+  .light .bento :focus-visible,
+  .light .surface-dark :focus-visible {
+    outline-color: rgb(var(--accent));
+  }
+
+  /* Custom scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--border) / 0.7) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgb(var(--border) / 0.6);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--accent) / 0.8);
+    background-clip: content-box;
+  }
+
+  /* Form controls and media never fall back to browser defaults */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  /* Numbers that must line up (money, times, roll numbers) */
+  .font-mono,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================================================
+   COMPONENT CLASSES
+   ========================================================================== */
+@layer components {
+  /* Glass card: blurred translucent panel over photos */
+  .glass {
+    @apply rounded-card border border-white/15 bg-white/10 backdrop-blur-xl;
+  }
+
+  /* Bento tile: dark gray tile inside a soft black container */
+  .bento {
+    @apply rounded-card bg-tile text-text transition-transform duration-500 ease-out-expo hover:scale-[1.02];
+  }
+
+  /* Outlined section label pill, e.g. "Sport center" */
+  .pill-label {
+    @apply inline-flex items-center gap-2 rounded-full border border-current px-4 py-1.5 text-sm font-medium leading-none;
+  }
+
+  /* Loading placeholder with shimmer */
+  .skeleton {
+    @apply animate-shimmer rounded-card;
+    background-image: linear-gradient(
+      90deg,
+      rgb(var(--tile)) 0%,
+      rgb(var(--border) / 0.45) 50%,
+      rgb(var(--tile)) 100%
+    );
+    background-size: 200% 100%;
+  }
+}
+
+/* ==========================================================================
+   UTILITIES
+   ========================================================================== */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   LENIS SMOOTH SCROLL (public website only; the class is added by the
+   smooth-scroll hook, these rules are required by the library)
+   ========================================================================== */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   TOASTS (sonner) mapped to theme tokens
+   ========================================================================== */
+[data-sonner-toaster] {
+  --normal-bg: rgb(var(--surface));
+  --normal-text: rgb(var(--text));
+  --normal-border: rgb(var(--border) / 0.5);
+  --success-bg: rgb(var(--success));
+  --success-text: rgb(12 16 16);
+  --success-border: rgb(var(--success));
+  --error-bg: rgb(var(--danger));
+  --error-text: #ffffff;
+  --error-border: rgb(var(--danger));
+  --border-radius: 16px;
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   REDUCED MOTION: no parallax, marquee, floating or long transitions
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee,
+  .animate-float,
+  .animate-pulse-lime {
+    animation: none !important;
+  }
+}
